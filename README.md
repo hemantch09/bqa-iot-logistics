@@ -39,7 +39,6 @@ bqa_iot_logistics/
 │   ├── tables/                        # Measured JSON outputs
 │   └── figures/                       # 7 publication-grade 300-DPI PNG figures
 ├── manuscript/                        # Generic IEEEtran LaTeX + BibTeX + Markdown + DOCX
-├── elsevier_iot_submission/           # Elsevier Internet of Things submission package
 ├── main_pipeline.py                   # Live TCP + PyEVM + hybrid AI escalation demo
 ├── plot_figures.py                    # Regenerates figures strictly from JSON outputs
 ├── run_all.py                         # One-command reproducible orchestrator
