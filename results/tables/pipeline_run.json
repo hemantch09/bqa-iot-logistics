@@ -1,0 +1,163 @@
+{
+  "deploy": {
+    "tx_hash": "fb79d5037cfd4a739303d38a0dc028f834610ae83c0f84760547008e6005df8a",
+    "block_number": 1,
+    "gas_used": 1251608,
+    "contract_address": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+    "latency_ms": 42.752500041387975
+  },
+  "register_center": {
+    "tx_hash": "6d02c5daa43d3f711d8a1a097be0743dcd1ef63388f7058d33fd249efe6f949e",
+    "block_number": 2,
+    "gas_used": 139371,
+    "status": 1,
+    "latency_ms": 54.45070005953312
+  },
+  "register_truck": {
+    "tx_hash": "1235ef6a6e99f5726c8a98ed10ac1e9d10a0f96c3d1818ead2b89a5be30df9cf",
+    "block_number": 3,
+    "gas_used": 139359,
+    "status": 1,
+    "latency_ms": 51.68669996783137
+  },
+  "normal_tcp_session": {
+    "tcp_handshake_ms": 14.418800012208521,
+    "client_timings": {
+      "server_sig_verify_ms": 0.2636000281199813,
+      "kem_encap_ms": 0.15520001761615276,
+      "client_sig_ms": 0.6198000628501177,
+      "client_total_ms": 8.738999953493476
+    },
+    "server_timings": {
+      "client_sig_verify_ms": 0.2375999465584755,
+      "kem_decap_ms": 0.07409998215734959,
+      "server_total_ms": 6.900500040501356,
+      "server_hello_sign_ms": 4.64479997754097
+    },
+    "frames_received": 5,
+    "replay_rejected": true
+  },
+  "audit_merkle_anchor": {
+    "tx_hash": "8464f9fd4ce7db1ce9ccde933d1217f8bc009d6498872f26ce796cfb69c18872",
+    "block_number": 4,
+    "gas_used": 160037,
+    "status": 1,
+    "latency_ms": 48.11950004659593
+  },
+  "mitm_rogue_key_rejected": true,
+  "lifecycle_events": [
+    {
+      "step": 1,
+      "true_flow_type": "normal",
+      "hgb_attack_prob": 3.0802007657735524e-05,
+      "iforest_anom_score": 0.47462981206563787,
+      "iforest_threshold": 0.554479714236855,
+      "iforest_alert": false,
+      "fused_score": 3.0802007657735524e-05,
+      "detector_triggered": "HGB",
+      "ai_inference_ms": 1385.047399904579,
+      "action": "ALLOW",
+      "reason": "Telemetry within normal operational baseline"
+    },
+    {
+      "step": 2,
+      "true_flow_type": "mitm",
+      "hgb_attack_prob": 0.3181679053541849,
+      "iforest_anom_score": 0.5980065597842614,
+      "iforest_threshold": 0.554479714236855,
+      "iforest_alert": true,
+      "fused_score": 0.85,
+      "detector_triggered": "IForest-ZeroDay",
+      "ai_inference_ms": 21.528400015085936,
+      "action": "SUSPEND_AND_ESCALATE",
+      "reason": "Critical anomaly (mitm via IForest-ZeroDay, score=0.8500); escalate STANDARD_CAT3->HYBRID_PQ_CAT3",
+      "escalated_from": "STANDARD_CAT3",
+      "escalated_to": "HYBRID_PQ_CAT3",
+      "suspend_tx": {
+        "tx_hash": "bd7f3ea03a3965a53d9c62e2aaed888388b2457aac4bfae83386b6c53153c201",
+        "block_number": 5,
+        "gas_used": 63120,
+        "status": 1,
+        "latency_ms": 71.99949992354959,
+        "node_status": "SUSPENDED",
+        "threat_count": 1
+      },
+      "truck_keygen_ms": 0.8861999958753586,
+      "center_keygen_ms": 0.6697999779134989,
+      "rekey_tx": {
+        "tx_hash": "5907dc8178ffaefcd0b4c340cbf450a9a558b12f9e151d002a51146430dc00ad",
+        "block_number": 7,
+        "gas_used": 58878,
+        "status": 1,
+        "latency_ms": 59.839699999429286,
+        "epoch": 2,
+        "profile": "HYBRID_PQ_CAT3",
+        "node_status": "ACTIVE"
+      },
+      "rehandshake_ms": 8.999899961054325,
+      "total_self_healing_ms": 163.2536998949945
+    },
+    {
+      "step": 3,
+      "true_flow_type": "ddos",
+      "hgb_attack_prob": 0.9868663702061962,
+      "iforest_anom_score": 0.5931264002722367,
+      "iforest_threshold": 0.554479714236855,
+      "iforest_alert": true,
+      "fused_score": 0.9868663702061962,
+      "detector_triggered": "HGB+IForest",
+      "ai_inference_ms": 19.86240001861006,
+      "action": "SUSPEND_AND_ESCALATE",
+      "reason": "Critical anomaly (ddos via HGB+IForest, score=0.9869); escalate HYBRID_PQ_CAT3->HIGH_ASSURANCE_CAT5",
+      "escalated_from": "HYBRID_PQ_CAT3",
+      "escalated_to": "HIGH_ASSURANCE_CAT5",
+      "suspend_tx": {
+        "tx_hash": "1379934927939bc9e9f10e59e06bcbdfec272c664d29d5dcdf842bacfd6e8f1a",
+        "block_number": 8,
+        "gas_used": 46044,
+        "status": 1,
+        "latency_ms": 70.74719993397593,
+        "node_status": "SUSPENDED",
+        "threat_count": 2
+      },
+      "truck_keygen_ms": 0.7676000241190195,
+      "center_keygen_ms": 0.6144000217318535,
+      "rekey_tx": {
+        "tx_hash": "fea055145fe8fe35e23012312df1edda7f38e1f9e5a5bef6187b21d46acca01f",
+        "block_number": 10,
+        "gas_used": 58878,
+        "status": 1,
+        "latency_ms": 81.67910005431622,
+        "epoch": 3,
+        "profile": "HIGH_ASSURANCE_CAT5",
+        "node_status": "ACTIVE"
+      },
+      "rehandshake_ms": 11.83789991773665,
+      "total_self_healing_ms": 184.8941999487579
+    },
+    {
+      "step": 4,
+      "true_flow_type": "injection",
+      "hgb_attack_prob": 0.9983285661732336,
+      "iforest_anom_score": 0.593320759559468,
+      "iforest_threshold": 0.554479714236855,
+      "iforest_alert": true,
+      "fused_score": 0.9983285661732336,
+      "detector_triggered": "HGB+IForest",
+      "ai_inference_ms": 22.016200004145503,
+      "action": "PERMANENT_REVOKE",
+      "reason": "Critical anomaly (injection via HGB+IForest, score=0.9983); max strikes reached",
+      "revoke_tx": {
+        "tx_hash": "60eaf4fda4633a5f45075d8823f43973dc557f31474103f4e6dadf192ecd833a",
+        "block_number": 11,
+        "gas_used": 45054,
+        "status": 1,
+        "latency_ms": 76.69159991201013,
+        "node_status": "REVOKED",
+        "threat_count": 3
+      },
+      "final_node_status": "REVOKED",
+      "reconnect_blocked": true
+    }
+  ]
+}

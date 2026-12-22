@@ -1,0 +1,158 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{lineno}
+\usepackage{hyperref}
+
+\journal{Internet of Things}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Hash-Anchored Post-Quantum Transport and Dual-Stage Intrusion Response for Transportation and Logistics IoT Networks}
+
+\author[inst1]{Hemant Narottam Chaudhari\corref{cor1}}
+\ead{hemantch09@gmail.com}
+\cortext[cor1]{Corresponding author. ORCID: \url{https://orcid.org/0009-0007-2176-5503}}
+
+\affiliation[inst1]{organization={Department of Computer Science and Engineering - AIML, G H Raisoni College of Engineering and Management},
+            city={Pune},
+            state={Maharashtra},
+            country={India}}
+
+\begin{highlights}
+\item Native FIPS 203/204 and hybrid X25519+ML-KEM-768 secure live TCP IoT streams.
+\item Hash-anchored smart contracts cut PQC registration gas by 85.27\% to 94.07\%.
+\item Anti-leakage ToN\_IoT evaluation spans network, GPS tracker, and fridge data.
+\item Dual-stage AI catches a held-out MITM flow missed by gradient boosting alone.
+\item Autonomous PyEVM policy escalates profiles and revokes repeat attackers.
+\end{highlights}
+
+\begin{abstract}
+Connected freight fleets, refrigerated containers, and warehouse gateways transmit continuous telemetry across networks exposed to classical interception and future quantum decryption. Legacy security relies on RSA or elliptic-curve key agreement backed by centralized certificate authorities, creating single-point revocation risk and vulnerability to harvest-now-decrypt-later attacks. Writing finalized module-lattice public keys directly into smart contracts also incurs severe gas overhead because ML-KEM and ML-DSA keys span 1.18 KB to 2.59 KB each. This paper presents a three-layer crypto-agile security framework for transportation and logistics Internet of Things (IoT) networks. The transport layer performs mutually authenticated key establishment over TCP using native NIST FIPS 203 (ML-KEM-768, ML-KEM-1024), FIPS 204 (ML-DSA-65, ML-DSA-87), and hybrid X25519+ML-KEM-768 profiles bound via HKDF-SHA256 to AES-256-GCM framing with replay rejection. The trust layer deploys a Solidity 0.8.20 contract anchoring \texttt{bytes32} SHA-256 key digests with roles, profiles, epochs, strikes, and Merkle roots. The monitoring layer fuses supervised histogram gradient boosting with a normal-only Isolation Forest calibrated to a 5\% false-positive rate to drive automated suspension, profile escalation, and revocation. Local experiments on an in-process Ethereum Virtual Machine (PyEVM), loopback TCP, and three public ToN\_IoT datasets (329,947 records) validate each layer. ML-KEM-768 finishes key generation in 0.182 ms (844 times faster than RSA-3072). Digest anchoring reduces registration gas by 85.27\% to 94.07\%. On 63,313 held-out network flows, gradient boosting achieves 0.9985 weighted F1 and 97.76\% MITM recall at 2.99 ms latency, while Isolation Forest catches a held-out MITM flow scored at 0.3182 by gradient boosting alone.
+\end{abstract}
+
+\begin{keyword}
+Post-quantum cryptography \sep Decentralized PKI \sep Smart contracts \sep Intrusion detection \sep Crypto-agility \sep Logistics IoT
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+Commercial transportation and cold-chain logistics rely on continuous telemetry from vehicle GPS trackers, refrigerated cargo controllers, roadside units, and regional dispatch gateways. Tampering along these links degrades both cargo integrity and operational safety. Altered coordinates misroute freight, falsified temperature logs conceal spoilage, and stolen device keys enable lateral movement into fleet control planes.
+
+Two structural risks complicate long-term security for these deployments. First, Shor's algorithm shows that a large fault-tolerant quantum computer solves integer factorization and discrete logarithms in polynomial time~\cite{shor1994}. Vehicles and warehouse gateways commonly operate for ten years or more, so encrypted packets captured today can be stored and decrypted years later once capable quantum hardware arrives. Second, legacy public-key infrastructure concentrates trust inside centralized certificate authorities (CAs), whose compromise or misissuance affects every dependent device until revocation lists propagate~\cite{axon2017pbpki}.
+
+In August 2024, NIST finalized FIPS 203 for key encapsulation (ML-KEM)~\cite{nist_fips203} and FIPS 204 for digital signatures (ML-DSA)~\cite{nist_fips204}. Integrating lattice primitives into blockchain-assisted IoT architectures exposes three engineering problems: on-chain storage inflation from multi-kilobyte public keys, unauthenticated or rigid handshakes lacking dynamic crypto-agility~\cite{ott2019ccc,paul2019agility}, and unrealistic anomaly evaluations relying on synthetic data or leaking identifiers~\cite{sommer2010closedworld}.
+
+This article designs, implements, and evaluates a three-layer crypto-agile framework for transportation and logistics IoT networks. All cryptographic operations, smart-contract transactions, socket frames, and classifier scores come from executable code running on three public ToN\_IoT datasets~\cite{alsaedi2020toniot} totaling 329,947 records.
+
+\section{Background and Related Work}
+NIST FIPS 203 derives ML-KEM from CRYSTALS-Kyber~\cite{bos2018kyber}, and FIPS 204 derives ML-DSA from CRYSTALS-Dilithium~\cite{ducas2018dilithium}. Hybrid key exchange pairs X25519 with ML-KEM-768 so confidentiality holds unless both primitives fail. Zero-trust architectures similarly mandate continuous verification~\cite{nist_sp800_207}. Prior blockchain PKI systems such as IKP~\cite{matsumoto2017ikp}, PB-PKI~\cite{axon2017pbpki}, and Ethereum X.509 registries~\cite{yakubov2018bpki} targeted classical keys rather than lattice keys. Recent post-quantum blockchain designs address drones~\cite{bagchi2023iod}, truck platooning~\cite{chaudhary2024platoon}, low-cost IoT~\cite{castiglione2024tii}, and general IoT surveys~\cite{wang2025pqreview}, yet rarely couple hash-anchored DPKI with real-time hybrid intrusion response. For tabular flow detection, Random Forests~\cite{breiman2001rf} and gradient boosting~\cite{friedman2001gbm} complement unsupervised Isolation Forest~\cite{liu2008iforest} and LOF~\cite{breunig2000lof} detectors evaluated on ToN\_IoT~\cite{alsaedi2020toniot}.
+
+\section{System Architecture and Design}
+Fig.~\ref{fig:arch} illustrates the three-layer architecture integrating agile post-quantum TCP transport (Layer 1), hash-anchored EVM DPKI (Layer 2), and dual-stage hybrid intrusion response (Layer 3).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig0_architecture.png}
+\caption{Three-layer crypto-agile architecture for transportation and logistics IoT networks.}
+\label{fig:arch}
+\end{figure}
+
+Layer 1 defines Profile 0 (\texttt{STANDARD\_CAT3}: ML-KEM-768, ML-DSA-65), Profile 1 (\texttt{HYBRID\_PQ\_CAT3}: X25519+ML-KEM-768, ML-DSA-65), and Profile 2 (\texttt{HIGH\_ASSURANCE\_CAT5}: ML-KEM-1024, ML-DSA-87):
+\begin{equation}
+K_{\mathrm{hyb}} = \mathrm{SHA\text{-}256}\!\left(ss_{\mathrm{X25519}} \,\|\, ss_{\mathrm{ML\text{-}KEM}} \,\|\, ct_{\mathrm{X25519}} \,\|\, ct_{\mathrm{ML\text{-}KEM}}\right).
+\end{equation}
+Both peers verify counterparty SHA-256 key digests on-chain via \texttt{verifyKeyHashes()} before accepting ML-DSA signatures and derive directional AES-256-GCM keys via HKDF-SHA256 from transcript digest $T = H(M_s \,\|\, \sigma_s \,\|\, ct \,\|\, addr_c)$.
+
+Layer 2 (`LogisticsDPKIRegistry.sol`, Solidity 0.8.20) stores two fixed \texttt{bytes32} SHA-256 digests (\texttt{kemKeyHash}, \texttt{sigKeyHash}) with strict state-machine guards (\texttt{Unregistered}, \texttt{Active}, \texttt{Suspended}, \texttt{Revoked}), strike-based revocation, and batch Merkle-root anchoring (`recordAuditDigest`).
+
+Layer 3 fuses supervised \texttt{HistGradientBoosting} probability $p_{\mathrm{sup}}(x)$ with normal-only \texttt{IsolationForest} alert $a_{\mathrm{iso}} = \mathbb{1}[s_{\mathrm{iso}}(x) \ge \tau_{\mathrm{iso}}]$ ($\alpha = 0.05$):
+\begin{equation}
+r(x) = \max\!\left(p_{\mathrm{sup}}(x),\; 0.85 \cdot a_{\mathrm{iso}}\right).
+\end{equation}
+
+\section{Experimental Results}
+Experiments executed on Windows 11 (AMD Ryzen 5 5625U, 7.4 GB RAM) using Python 3.13, \texttt{cryptography 50.0.0}, \texttt{scikit-learn 1.9.0}, \texttt{web3 7.16.0}, \texttt{PyEVM}, and \texttt{solc 0.8.20} (\texttt{optimize=true, runs=200}).
+
+\begin{table}[h]
+\centering
+\caption{Key Exchange Latency (ms, Mean $\pm$ SD) and Sizes (Bytes)}
+\begin{tabular}{lrrrrr}
+\toprule
+Algorithm & KeyGen & Encap/Enc & Decap/Dec & PK & CT \\
+\midrule
+RSA-3072 (OAEP) & 153.569 $\pm$ 54.142 & 0.116 $\pm$ 0.010 & 2.288 $\pm$ 0.053 & 422 & 384 \\
+ECDH-P256 & 0.019 $\pm$ 0.003 & 0.074 $\pm$ 0.006 & 0.057 $\pm$ 0.003 & 33 & 33 \\
+X25519 & 0.033 $\pm$ 0.001 & 0.063 $\pm$ 0.001 & 0.033 $\pm$ 0.001 & 32 & 32 \\
+ML-KEM-768 & 0.182 $\pm$ 0.030 & 0.061 $\pm$ 0.012 & 0.063 $\pm$ 0.010 & 1,184 & 1,088 \\
+X25519+ML-KEM-768 & 0.221 $\pm$ 0.013 & 0.136 $\pm$ 0.008 & 0.099 $\pm$ 0.005 & 1,216 & 1,120 \\
+ML-KEM-1024 & 0.251 $\pm$ 0.016 & 0.084 $\pm$ 0.005 & 0.083 $\pm$ 0.005 & 1,568 & 1,568 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{PyEVM Gas Consumption (\texttt{solc 0.8.20}, \texttt{runs=200})}
+\begin{tabular}{lrrr}
+\toprule
+Operation & Legacy Raw & Hash-Anchored & Savings \\
+\midrule
+\texttt{registerNode} (vs. KEM-768) & 945,740 & 139,347 & 85.27\% \\
+\texttt{registerNode} (vs. KEM+DSA) & 2,351,215 & 139,347 & 94.07\% \\
+\texttt{updatePQCKey} (vs. Hybrid+DSA) & 647,573 & 50,614 & 92.18\% \\
+\texttt{rekeyAndReactivateNode} & 524,650 & 58,878 & 88.78\% \\
+\texttt{recordAuditDigest} (50 frames) & N/A & 160,037 & New \\
+\texttt{revokeNode} & N/A & 40,503 & New \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{../results/figures/fig2_evm_gas_comparison.png}
+\caption{Real PyEVM gas cost comparing raw on-chain PQC public keys against SHA-256 digest anchoring.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig3_ai_network_roc_and_attacks.png}
+\caption{ROC curves and per-attack detection rates on 63,313 held-out ToN\_IoT network flows.}
+\end{figure}
+
+ML-KEM-768 achieves 844$\times$ faster key generation and 36.4$\times$ faster decapsulation than RSA-3072. All six negative contract guard tests reverted cleanly. On 63,313 held-out ToN\_IoT network flows stripped of identifiers, \texttt{HistGradientBoosting} reaches 0.9985 weighted F1 and 97.76\% MITM recall at 2.99 ms mean latency. Normal-only \texttt{IsolationForest} reaches 0.9148 ROC-AUC and 28.80\% overall recall at 5.19\% FPR. During live TCP and PyEVM execution, replay and rogue MITM handshakes were rejected, \texttt{IsolationForest} caught a held-out \texttt{mitm} flow scored at 0.3182 by gradient boosting (163.25 ms self-healing to Profile 1), \texttt{ddos} escalated to Profile 2 (184.89 ms), and \texttt{injection} triggered \texttt{PERMANENT\_REVOKE} (45,054 gas, reconnect blocked).
+
+\section{Limitations and Conclusion}
+Measured latencies (163 to 185 ms) reflect in-process PyEVM without gossip or consensus delays. Benchmarks ran on a desktop CPU rather than Cortex-M trackers, hex-encoded JSON inflates handshake bytes (26.2 to 35.7 KB), ToN\_IoT GPS coordinates exceed $\pm 90^{\circ}$, and a 5\% FPR unsupervised gate requires sliding-window alarm aggregation in high-rate production links. Future work targets CBOR framing on ARM Cortex-M trackers, multi-node permissioned consensus benchmarking, and zero-knowledge anomaly attestation.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Hemant Narottam Chaudhari:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+
+\section*{Declaration of competing interest}
+The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work, the author used an AI coding and writing assistant to refactor experimental Python/Solidity scripts, audit benchmark consistency, format tables and LaTeX/DOCX layouts, and improve prose clarity. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+
+\section*{Data availability}
+Public ToN\_IoT datasets are available from the UNSW Canberra Cyber Range Lab. Source code, smart contracts, dataset download scripts, checksum manifests, and result tables are publicly available at \url{https://github.com/hemantch09/bqa-iot-logistics}.
+
+\section*{Acknowledgments}
+The author thanks the Department of Computer Science and Engineering - AIML, G H Raisoni College of Engineering and Management, Pune, Maharashtra, India, and the UNSW Canberra Cyber Range Lab for releasing ToN\_IoT.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../manuscript/references}
+
+\end{document}

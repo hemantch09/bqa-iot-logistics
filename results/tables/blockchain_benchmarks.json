@@ -1,0 +1,136 @@
+{
+  "evm_backend": "PyEVM (eth-tester) + solc 0.8.20 (optimize=true, runs=200)",
+  "legacy_raw_key": {
+    "deploy": {
+      "gas_used": 663074,
+      "latency_ms": 43.079600087367,
+      "tx_hash": "725116346f0bb44cb600b9fa83a1389d3f60bd01fad597c7f8df1e1f3ecc6dd0"
+    },
+    "register_raw_mlkem768_1184B": {
+      "tx_hash": "ef9893915e8f1dcee8092ff14d6322cdf40345d364365f1ebaa3e0e00cee8407",
+      "gas_used": 945740,
+      "latency_ms": 153.38060003705323
+    },
+    "update_raw_hybrid_1216B": {
+      "tx_hash": "e2ecc917be2a7386d508eae36a5012a82b2e8b2e053001101d6524f7f68535d3",
+      "gas_used": 285211,
+      "latency_ms": 199.55290004145354
+    },
+    "suspend": {
+      "tx_hash": "755bc22bd95189c8fe1d9117676531c7bbc54836bd660074c36d4e839fc8c22d",
+      "gas_used": 49697,
+      "latency_ms": 48.50749997422099
+    },
+    "rekey_raw_mlkem1024_1568B": {
+      "tx_hash": "895aa18ed5a16764912f98a8e3092434852c5b19df261d3eb1dcf4423a8ea904",
+      "gas_used": 524650,
+      "latency_ms": 203.83750007022172
+    },
+    "register_raw_kem_plus_dsa_3136B": {
+      "tx_hash": "4fc99662a12677028b5ad34c07f322c45984740e6a136e1407e8a48cefb2f11e",
+      "gas_used": 2351215,
+      "latency_ms": 267.3962999833748
+    },
+    "update_raw_hybrid_plus_dsa_3168B": {
+      "tx_hash": "95ab61d60dabe55773d7d946622c45e76e722fa5c1e5474daa5a78ca84561dc1",
+      "gas_used": 647573,
+      "latency_ms": 363.2413001032546
+    }
+  },
+  "improved_hash_anchored": {
+    "deploy": {
+      "tx_hash": "fb79d5037cfd4a739303d38a0dc028f834610ae83c0f84760547008e6005df8a",
+      "block_number": 1,
+      "gas_used": 1251608,
+      "contract_address": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+      "latency_ms": 49.87420001998544
+    },
+    "register_hash_anchored": {
+      "tx_hash": "5a21433134ce2c1aacde2c0187498aceff995a4f4e7a7f27fe0b3b58ae9c61e0",
+      "block_number": 2,
+      "gas_used": 139347,
+      "status": 1,
+      "latency_ms": 61.55440001748502
+    },
+    "update_hash_anchored": {
+      "tx_hash": "af504386ce6b3066027dd1c9e952395ba657bfcf61869f1eae2f801e1f754f3b",
+      "block_number": 3,
+      "gas_used": 50614,
+      "status": 1,
+      "latency_ms": 74.24440002068877
+    },
+    "suspend": {
+      "tx_hash": "ecad6a372be290acd67a9f21f3e62cb97fe988b1973615b22b0df78c3c94a54e",
+      "block_number": 4,
+      "gas_used": 61098,
+      "status": 1,
+      "latency_ms": 79.26709996536374,
+      "node_status": "SUSPENDED",
+      "threat_count": 1
+    },
+    "rekey_and_escalate": {
+      "tx_hash": "05dacf743608eb41d0357de19927e996e1bd17b80f6dc62ed4bd9f9a1d1a2664",
+      "block_number": 5,
+      "gas_used": 58878,
+      "status": 1,
+      "latency_ms": 82.363500026986,
+      "epoch": 3,
+      "profile": "HIGH_ASSURANCE_CAT5",
+      "node_status": "ACTIVE"
+    },
+    "record_audit_digest_50_frames": {
+      "tx_hash": "16d5ebb09d2d44d4236492a7e822ec38fa9947895307040589d30c0eab8cdc22",
+      "block_number": 6,
+      "gas_used": 160037,
+      "status": 1,
+      "latency_ms": 69.41800005733967
+    },
+    "revoke_node": {
+      "tx_hash": "be00846554d51fdee87316246efa290e4d3560fcc841297933ba82913580948f",
+      "block_number": 8,
+      "gas_used": 40503,
+      "status": 1,
+      "latency_ms": 50.025700009427965,
+      "node_status": "REVOKED"
+    }
+  },
+  "gas_savings_pct": {
+    "register_vs_raw_mlkem768": 85.26582358787827,
+    "register_vs_raw_kem_plus_dsa": 94.07340460145073,
+    "update_vs_raw_hybrid_plus_dsa": 92.18404720394457,
+    "rekey_vs_raw_mlkem1024": 88.7776612980082
+  },
+  "security_guard_tests": [
+    {
+      "test": "Unauthorized caller blocked from flagAnomalyAndSuspend",
+      "reverted": true,
+      "error": "execution reverted: Unauthorized: Caller is not AI Monitor"
+    },
+    {
+      "test": "Duplicate node registration blocked",
+      "reverted": true,
+      "error": "execution reverted: Node already registered"
+    },
+    {
+      "test": "Reactivating unregistered node blocked",
+      "reverted": true,
+      "error": "execution reverted: Only suspended nodes can be reactivated"
+    },
+    {
+      "test": "Reactivating permanently revoked node blocked",
+      "reverted": true,
+      "error": "execution reverted: Only suspended nodes can be reactivated"
+    },
+    {
+      "test": "Reactivating already-Active node blocked",
+      "reverted": true,
+      "error": "execution reverted: Only suspended nodes can be reactivated"
+    },
+    {
+      "test": "Zero key hash registration blocked",
+      "reverted": true,
+      "error": "execution reverted: Zero key hash disallowed"
+    }
+  ],
+  "all_guards_passed": true
+}
